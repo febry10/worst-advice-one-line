@@ -14,16 +14,27 @@ LINE = "My grandma said put butter on a burn, so I did, and spent the night smel
 def validate(line: str) -> str:
     """Enforce the competition's own entry gate before writing.
 
-    The line must be a single non-blank line of 1-140 characters.
-    Returns the line unchanged so the output stays byte-identical.
+    The line must be a single non-blank line of 1-140 characters, exactly
+    98 characters as authored, with no trailing whitespace and no control
+    characters anywhere (a stray \r, tab or NUL would break the one-line
+    gate or the grader's byte comparison). Returns the line unchanged so
+    the output stays byte-identical.
     """
     if not line or not line.strip():
         raise ValueError("entry line must not be blank")
     if "\n" in line or "\r" in line:
         raise ValueError("entry line must be a single line")
+    if line != line.strip():
+        raise ValueError("entry line must not have leading/trailing whitespace")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in line):
+        raise ValueError("entry line must not contain control characters")
     if not 1 <= len(line) <= 140:
         raise ValueError(
             f"entry line must be 1-140 characters, got {len(line)}"
+        )
+    if len(line) != len(LINE):
+        raise ValueError(
+            f"entry line must be exactly {len(LINE)} characters, got {len(line)}"
         )
     return line
 
